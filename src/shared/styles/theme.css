@@ -1,0 +1,45 @@
+/* =====================================================================
+   THEME — the ONE file for colors, fonts and surfaces.
+   Change a value here and the whole site follows: Tailwind classes
+   (bg-orange, text-mute, border-line…), inline gradients (var(--color-*)),
+   glows, the laptop, the terminal and the browser theme color.
+   ===================================================================== */
+
+/* Fonts: swap the URL + the two family names below. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap");
+
+@theme {
+  /* ---- type ---- */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* ---- brand: Black · Violet · Lime · White ----
+     60% black surfaces · 30% violet (structure) · 10% lime (look here) · white text.
+     Token names are roles, not hues: "orange" = main highlight, "blue" = cool accent. */
+  --color-orange: #c6ff33; /* Lime — CTAs, active states, highlights */
+  --color-yellow: #e3ff99; /* light lime — cursors, focus, small accents */
+  --color-purple: #7d39eb; /* Violet — brand */
+  --color-blue: #9b6bff; /* light violet — fills, borders */
+  --color-blue-glow: #b794ff; /* violet text on black (readable) */
+
+  /* ---- text ---- */
+  --color-text: #ffffff; /* White */
+  --color-mute: #9a9aa6;
+  --color-doc: #cbc2e6; /* code comments that carry content */
+
+  /* ---- surfaces, darkest → lightest (neutral black) ---- */
+  --color-void: #000000; /* page background — Black */
+  --color-code: #050506; /* editor + terminal */
+  --color-deep: #0a0a0c; /* sidebars, card shadows */
+  --color-card: #0e0e11; /* feature cards */
+  --color-void-2: #111114; /* bars, inputs */
+  --color-panel: #16161a; /* panels, chips */
+  --color-card-hi: #1e1a2b; /* card highlight (violet-tinted) */
+  --color-hero-top: #1a0d33; /* hero glow center (violet) */
+  --color-line: #26262d; /* borders, dividers */
+
+  /* ---- laptop metal ---- */
+  --color-metal-lo: #0c0c0e;
+  --color-metal: #1b1b20;
+  --color-metal-hi: #2e2e36;
+}

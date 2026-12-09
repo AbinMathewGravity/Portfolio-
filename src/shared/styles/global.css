@@ -1,0 +1,94 @@
+@import "./theme.css";
+@import "tailwindcss";
+
+/* Global styles + utilities. All colors/fonts come from theme.css. */
+
+
+@layer base {
+  html { background: var(--color-void); color: var(--color-text); font-family: var(--font-display); scroll-behavior: smooth; }
+  ::selection { background: var(--color-orange); color: var(--color-void); }
+  :focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 3px; }
+}
+
+@utility glass {
+  background: color-mix(in oklab, var(--color-panel) 88%, transparent);
+  border: 1px solid var(--color-line);
+}
+@utility glow-blue { box-shadow: 0 0 40px -10px var(--color-blue); }
+@utility glow-orange { box-shadow: 0 0 40px -10px var(--color-orange); }
+@utility grid-bg {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* journey: autoplay timer bar */
+@keyframes release-timer { from { width: 0; } to { width: 100%; } }
+.release-timer { animation: release-timer linear forwards; }
+
+/* ---------- cinematic hero ---------- */
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.twinkle { animation: twinkle 5s ease-in-out infinite; }
+.twinkle-slow { animation: twinkle 9s ease-in-out infinite -3s; }
+
+@keyframes beam { 0%, 100% { transform: rotate(24deg) translateX(0); } 50% { transform: rotate(27deg) translateX(30px); } }
+.beam { transform-origin: top center; animation: beam 12s ease-in-out infinite; }
+
+@keyframes float-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+.float-bob { animation: float-bob 6s ease-in-out infinite; }
+
+@keyframes shard { 0%, 100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-16px) rotate(calc(var(--r) + 14deg)); } }
+.shard { animation: shard 8s ease-in-out infinite; will-change: transform; }
+
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit { animation: orbit 60s linear infinite; }
+.orbit-counter { animation: orbit 60s linear infinite reverse; }
+
+/* pause all CSS loops inside an off-screen section (see usePauseOffscreen) */
+.paused * { animation-play-state: paused !important; }
+
+/* terminal CRT scanlines */
+.crt { background-image: repeating-linear-gradient(to bottom, color-mix(in oklab, var(--color-text) 2%, transparent) 0 1px, transparent 1px 3px); }
+
+/* ---------- where I work ---------- */
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes spin-angle { to { --angle: 360deg; } }
+.glow-border {
+  background: conic-gradient(from var(--angle), var(--color-line) 0deg, var(--color-blue) 60deg, var(--color-line) 120deg, var(--color-line) 180deg, var(--color-orange) 240deg, var(--color-line) 300deg);
+  animation: spin-angle 8s linear infinite;
+}
+
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; width: max-content; }
+
+
+/* ---------- laptop site: aurora + grain ---------- */
+@keyframes aurora-a { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-60px, 50px) scale(1.15); } }
+@keyframes aurora-b { 0%, 100% { transform: translate(0, 0) scale(1.1); } 50% { transform: translate(-80px, -60px) scale(0.95); } }
+@keyframes aurora-c { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(90px, -40px); } }
+.aurora { will-change: transform; }
+.aurora-a { animation: aurora-a 16s ease-in-out infinite; }
+.aurora-b { animation: aurora-b 20s ease-in-out infinite; }
+.aurora-c { animation: aurora-c 14s ease-in-out infinite; }
+.noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* portrait card scan line */
+@keyframes scanline { from { top: -4rem; } to { top: 100%; } }
+.scanline { animation: scanline 5s linear infinite; }
+
+/* foil-printed text (visiting card) */
+.foil-text {
+  background: linear-gradient(100deg, var(--color-orange) 0%, var(--color-yellow) 35%, color-mix(in oklab, var(--color-yellow) 30%, white) 50%, var(--color-yellow) 65%, var(--color-orange) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: foil 6s linear infinite;
+}
+@keyframes foil { to { background-position: -200% 0; } }
