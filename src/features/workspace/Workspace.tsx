@@ -7,6 +7,7 @@ import { Shards } from "@/features/scene/Shards";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { profile } from "@/content/profile";
 import { LaptopScreen } from "./LaptopScreen";
+import { PHOTO } from "@/shared/lib/asset";
 
 const LID_OPEN = 8; // leans back a little, like a real open lid
 const LID_CLOSED = -88;
@@ -99,7 +100,7 @@ export function Workspace({ ready }: { ready: boolean }) {
         {/* phones: laptop text is tiny, so give a clear readable card */}
         <m.div style={{ opacity: captionFade }} className="absolute inset-x-4 bottom-16 z-20 rounded-2xl border border-line bg-panel/90 p-5 md:hidden">
           <div className="flex items-center gap-3">
-            <img src="/me/avatar.webp" alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-orange" />
+            <img src={PHOTO.avatar} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-orange" />
             <div>
               <p className="font-mono text-xs text-mute">Hello, I'm</p>
               <p className="text-3xl font-bold leading-tight">{profile.name}<span className="text-orange">.</span></p>

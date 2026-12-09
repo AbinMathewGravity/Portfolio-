@@ -3,11 +3,12 @@ import { projects } from "@/content/projects";
 import { cn } from "@/shared/lib/cn";
 import { yearsSince } from "@/shared/lib/time";
 import { ACCENT, accentAt } from "@/shared/ui/accent";
+import { PHOTO } from "@/shared/lib/asset";
 
 // The "website" shown on the laptop. Fixed 1280×756 canvas: text left, tech orbit right.
 const OUTER = ["React", "TypeScript", "React Native", ".NET", "TanStack", "Tailwind"];
 const INNER = ["Redux", "Firebase", "Vite", "OpenAI"];
-export const AVATAR = "/me/avatar.webp";
+export const AVATAR = PHOTO.avatar;
 const NAV = [["about", "about"], ["projects", "projects"], ["journey", "timeline"], ["contact", "contact"]] as const;
 
 export function SiteView({ onTerminal }: { onTerminal: () => void }) {

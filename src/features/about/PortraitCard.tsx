@@ -5,6 +5,7 @@ import { experience, profile } from "@/content/profile";
 import { reveal } from "@/shared/lib/motion";
 import { monthLabel } from "@/shared/lib/time";
 import { PulseDot } from "@/shared/ui/PulseDot";
+import { PHOTO } from "@/shared/lib/asset";
 
 /* ---------- portrait: dev-style photo card ---------- */
 const BADGES = [
@@ -35,7 +36,7 @@ export function PortraitCard() {
         <div className="relative h-full overflow-hidden rounded-2xl bg-void-2">
           {/* photo */}
           <img
-            src="/me/portrait.webp"
+            src={PHOTO.portrait}
             alt={profile.name}
             loading="lazy"
             decoding="async"

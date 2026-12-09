@@ -9,6 +9,7 @@ import { Icon, type IconName } from "@/shared/ui/Icon";
 import { PulseDot } from "@/shared/ui/PulseDot";
 import { SendOptions } from "@/shared/ui/SendOptions";
 import { useToast } from "@/shared/ui/Toast";
+import { PHOTO } from "@/shared/lib/asset";
 
 /** Live Kerala time + whether it's a good moment to reach me. */
 function useLocalStatus() {
@@ -96,7 +97,7 @@ function Front() {
       <div className="mt-auto flex flex-col gap-5 sm:flex-row sm:items-end">
         <div className="relative h-28 w-28 shrink-0 sm:h-32 sm:w-32">
           <div className="absolute inset-0 rounded-full bg-gradient-to-br from-orange via-purple to-blue p-[3px]">
-            <img src="/me/portrait.webp" alt={profile.name} width={128} height={128} loading="lazy" decoding="async" className="h-full w-full rounded-full object-cover object-[50%_18%]" />
+            <img src={PHOTO.portrait} alt={profile.name} width={128} height={128} loading="lazy" decoding="async" className="h-full w-full rounded-full object-cover object-[50%_18%]" />
           </div>
           <span className="absolute bottom-1 right-1 grid h-8 w-8 place-items-center rounded-full border-2 border-card bg-orange text-void" title={profile.availability}>
             <Icon name="briefcase" size={15} />
