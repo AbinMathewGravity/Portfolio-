@@ -31,14 +31,14 @@ export default function AboutSection() {
         <PortraitCard />
 
         {/* open stat line — no boxes */}
-        <m.div {...reveal(1)} className="grid grid-cols-2 gap-y-6 py-4 sm:grid-cols-3 md:col-span-6 md:grid-cols-6 md:divide-x md:divide-line">
-          <div className="col-span-2 sm:col-span-3 md:col-span-2 md:pr-6">
+        <m.div {...reveal(1)} className="grid grid-cols-2 gap-y-6 py-4 sm:grid-cols-4 md:col-span-6 lg:grid-cols-6 lg:divide-x lg:divide-line">
+          <div className="col-span-2 sm:col-span-4 lg:col-span-2 lg:pr-6">
             <p className="font-mono text-[11px] text-purple">// education</p>
             <p className="mt-1 font-semibold leading-snug">{profile.education.degree}</p>
             <p className="font-mono text-[11px] text-mute">{profile.education.school.split(" (")[0]} · {profile.education.year}</p>
           </div>
           {numbers.map(([n, label], i) => (
-            <div key={label} className="md:px-6">
+            <div key={label} className="lg:px-6">
               <p className={cn("text-4xl font-bold tracking-tight", ACCENT[accentAt(i)].text)}>{n}</p>
               <p className="mt-1 font-mono text-[11px] text-mute">{label}</p>
             </div>

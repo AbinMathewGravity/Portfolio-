@@ -13,7 +13,7 @@ const KEYS = Array.from({ length: 13 * 5 });
 // Pure-CSS 3D laptop: lid + screen, back shell, keyboard deck, glowing front lip.
 export function Laptop({ children, lid, rotateX, rotateY }: Props) {
   return (
-    <div className="relative mx-auto w-[min(84vw,700px)]" style={{ perspective: 2200 }}>
+    <div className="relative mx-auto w-[min(90vw,76vh,1100px)] sm:w-[min(84vw,76vh,1100px)]" style={{ perspective: 2200 }}>
       <m.div style={{ rotateX, rotateY, rotateZ: -2, transformStyle: "preserve-3d" }} className="pointer-events-none relative">
         {/* lid */}
         <m.div style={{ rotateX: lid, transformOrigin: "50% 100%", transformStyle: "preserve-3d" }} className="pointer-events-none relative">

@@ -46,8 +46,12 @@ export function Workspace({ ready }: { ready: boolean }) {
     return () => { c.stop(); clearTimeout(t); };
   }, [ready, powered, lid]);
 
-  const rotateX = useTransform([p, smy], ([pv, m]: number[]) => (-13 - m * 6) * (1 - pv));
-  const rotateY = useTransform([p, smx], ([pv, m]: number[]) => (-20 + m * 12) * (1 - pv));
+  // phones get a gentler tilt so the laptop stays fully on screen
+  const narrow = useMediaQuery("(max-width: 640px)");
+  const baseX = narrow ? -10 : -13;
+  const baseY = narrow ? -8 : -20;
+  const rotateX = useTransform([p, smy], ([pv, m]: number[]) => (baseX - m * 6) * (1 - pv));
+  const rotateY = useTransform([p, smx], ([pv, m]: number[]) => (baseY + m * 12) * (1 - pv));
   const scale = useTransform(p, [0, 1], [1, 1.55]);
   const lift = useTransform(p, [0, 1], [0, 60]);
   const sceneFade = useTransform(p, [0, 0.7], [1, 0.15]);
@@ -57,7 +61,7 @@ export function Workspace({ ready }: { ready: boolean }) {
   return (
     <section ref={ref} id="top" className={`relative h-[230vh] ${inView ? "" : "paused"}`}>
       <h1 className="sr-only">{profile.name} — {profile.role}</h1>
-      <div className="sticky top-0 h-screen overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,var(--color-hero-top)_0%,var(--color-void)_60%)]">
+      <div className="sticky top-0 h-svh overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,var(--color-hero-top)_0%,var(--color-void)_60%)]">
         <m.div style={{ opacity: sceneFade }} className="absolute inset-0">
           <Starfield />
           <LightBeams />
@@ -69,7 +73,7 @@ export function Workspace({ ready }: { ready: boolean }) {
 
         <m.p
           style={{ opacity: captionFade }}
-          className="absolute left-1/2 top-[7%] z-10 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] tracking-[0.3em] text-mute md:text-xs"
+          className="absolute inset-x-4 top-[7%] z-10 text-center font-mono text-[10px] tracking-[0.2em] text-mute sm:text-[11px] sm:tracking-[0.3em] md:text-xs"
         >
           ABIN MATHEW <span className="text-orange">//</span> REACT · REACT NATIVE
         </m.p>
@@ -110,7 +114,7 @@ export function Workspace({ ready }: { ready: boolean }) {
         </m.div>
 
         <m.div style={{ opacity: captionFade }} className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 text-center font-mono text-[11px] text-mute">
-          <span className="hidden md:inline">move your mouse · </span>scroll <span className="inline-block animate-bounce text-orange">↓</span>
+          {fine && <span>move your mouse · </span>}scroll <span className="inline-block animate-bounce text-orange">↓</span>
         </m.div>
       </div>
     </section>

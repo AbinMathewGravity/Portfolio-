@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 /** Counts from 0 to `value` once in view. Renders via motion value (no React re-render per frame). */
 export function CountUp({ value, delay = 0, duration = 1.4 }: { value: number; delay?: number; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const inView = useInView(ref, { once: true, margin: "-80px 0px" });
   const count = useMotionValue(0);
   const shown = useTransform(count, (v) => Math.round(v));
   useEffect(() => {

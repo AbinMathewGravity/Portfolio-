@@ -45,7 +45,7 @@ export function JobCard({ job }: { job: Job }) {
 function Metric({ value, label }: { value: string; label: string }) {
   return (
     <div>
-      <p className="text-lg font-bold md:text-2xl">{value}</p>
+      <p className="text-base font-bold leading-tight sm:text-lg md:text-2xl">{value}</p>
       <p className="font-mono text-[11px] text-mute">{label}</p>
     </div>
   );

@@ -24,7 +24,7 @@ function ProjectPanel({ project: p, flip }: { project: Project; flip: boolean })
       id={`project-${p.id}`}
       initial={{ opacity: 0, y: 60 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
+      viewport={{ once: true, margin: "-100px 0px" }}
       transition={{ duration: 0.6, ease: "easeOut" }}
       className={`grid items-center gap-8 md:grid-cols-2 ${flip ? "md:[&>*:first-child]:order-2" : ""}`}
     >

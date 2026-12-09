@@ -9,7 +9,7 @@ const AUTOPLAY_MS = 6000;
 /* ---------- level-up path: release track + detail ---------- */
 export function ReleaseTrack() {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: "-120px" });
+  const inView = useInView(ref, { margin: "-120px 0px" });
   const [active, setActive] = useState(0);
   const [auto, setAuto] = useState(true);
   const [hover, setHover] = useState(false);

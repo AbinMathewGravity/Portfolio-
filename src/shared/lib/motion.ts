@@ -5,7 +5,7 @@ export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 export const reveal = (i = 0) => ({
   initial: { opacity: 0, y: 30 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
+  viewport: { once: true, margin: "-80px 0px" },
   transition: { duration: 0.55, delay: i * 0.07, ease: EASE_OUT },
 });
 

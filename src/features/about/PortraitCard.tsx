@@ -8,9 +8,9 @@ import { PulseDot } from "@/shared/ui/PulseDot";
 
 /* ---------- portrait: dev-style photo card ---------- */
 const BADGES = [
-  { t: "React", c: "border-blue/60 text-blue-glow", pos: "-left-3 top-[30%]", d: "0s" },
-  { t: "TypeScript", c: "border-orange/60 text-orange", pos: "-right-3 top-[14%]", d: "-2s" },
-  { t: ".NET", c: "border-purple/60 text-purple", pos: "-right-2 top-[48%]", d: "-4s" },
+  { t: "React", c: "border-blue/60 text-blue-glow", pos: "left-2 sm:-left-3 top-[30%]", d: "0s" },
+  { t: "TypeScript", c: "border-orange/60 text-orange", pos: "right-2 sm:-right-3 top-[14%]", d: "-2s" },
+  { t: ".NET", c: "border-purple/60 text-purple", pos: "right-2 sm:-right-2 top-[48%]", d: "-4s" },
 ];
 
 export function PortraitCard() {
@@ -54,8 +54,8 @@ export function PortraitCard() {
             <span className="h-2 w-2 rounded-full bg-orange" />
             <span className="h-2 w-2 rounded-full bg-yellow" />
             <span className="h-2 w-2 rounded-full bg-blue" />
-            <span className="ml-2 truncate">Components ▸ <span className="text-text">&lt;Developer /&gt;</span></span>
-            <span className="ml-auto flex items-center gap-1.5 text-orange">
+            <span className="ml-2 min-w-0 truncate">Components ▸ <span className="text-text">&lt;Developer /&gt;</span></span>
+            <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-orange">
               <span className="hidden text-mute md:inline">{open ? "" : "hover me ·"}</span>
               <span className="text-mute md:hidden">{open ? "" : "tap me ·"}</span>
               <PulseDot size={1.5} />

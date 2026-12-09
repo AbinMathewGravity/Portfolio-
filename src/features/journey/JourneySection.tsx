@@ -28,7 +28,7 @@ export default function JourneySection() {
             key={s.label}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
+            viewport={{ once: true, margin: "-80px 0px" }}
             transition={{ delay: i * 0.1, duration: 0.5 }}
             className="glass rounded-xl p-4"
           >
