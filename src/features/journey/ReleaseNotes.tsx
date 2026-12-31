@@ -1,7 +1,7 @@
 import { m } from "motion/react";
 import type { Chapter } from "@/content/journey";
 import { listItem } from "@/shared/lib/motion";
-import { ACCENT } from "@/shared/ui/accent";
+import { ACCENT } from "@/shared/theme";
 
 export function ReleaseNotes({ ch }: { ch: Chapter }) {
   const a = ACCENT[ch.accent];
@@ -18,7 +18,7 @@ export function ReleaseNotes({ ch }: { ch: Chapter }) {
         <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
           <span className={`rounded-md px-2 py-0.5 font-bold text-void ${a.bg}`}>{ch.version}</span>
           <span className="text-mute">"{ch.codename}"</span>
-          {ch.current && <span className="rounded-full border border-orange/50 px-2 py-0.5 text-orange">latest</span>}
+          {ch.current && <span className="rounded-full border border-primary/50 px-2 py-0.5 text-primary">latest</span>}
         </div>
         <h3 className="mt-3 text-2xl font-bold md:text-3xl">{ch.title}</h3>
         <p className={`mt-1 font-mono text-xs ${a.text}`}>{ch.when}</p>
@@ -30,7 +30,7 @@ export function ReleaseNotes({ ch }: { ch: Chapter }) {
           <p className="mb-2 text-[11px] uppercase tracking-widest text-mute">## added</p>
           <ul className="space-y-1.5">
             {ch.added.map((t, i) => (
-              <m.li key={t} {...listItem(i)} className="flex gap-2 text-text/85"><span className="text-blue-glow">+</span>{t}</m.li>
+              <m.li key={t} {...listItem(i)} className="flex gap-2 text-text/85"><span className="text-accent-text">+</span>{t}</m.li>
             ))}
           </ul>
         </div>
@@ -38,7 +38,7 @@ export function ReleaseNotes({ ch }: { ch: Chapter }) {
           <p className="mb-2 text-[11px] uppercase tracking-widest text-mute">## shipped</p>
           <ul className="space-y-1.5">
             {ch.shipped.map((t, i) => (
-              <m.li key={t} {...listItem(i + ch.added.length)} className="flex gap-2 text-text/85"><span className="text-orange">▸</span>{t}</m.li>
+              <m.li key={t} {...listItem(i + ch.added.length)} className="flex gap-2 text-text/85"><span className="text-primary">▸</span>{t}</m.li>
             ))}
           </ul>
         </div>

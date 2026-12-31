@@ -55,7 +55,7 @@ export function LaptopScreen({ powered }: { powered: boolean }) {
                     intercept={intercept}
                     className="h-full p-8 text-[19px] leading-relaxed"
                   />
-                  <p className="absolute bottom-4 right-6 font-mono text-[14px] text-mute">type <span className="text-orange">exit</span> for gui</p>
+                  <p className="absolute bottom-4 right-6 font-mono text-[14px] text-mute">type <span className="text-primary">exit</span> for gui</p>
                 </m.div>
               )}
             </AnimatePresence>
@@ -79,15 +79,15 @@ function BrowserBar({ mode, onPick }: { mode: Mode; onPick: (m: Mode) => void })
     <div className="shrink-0 border-b border-line bg-void-2">
       <div className="flex items-end gap-2 px-4 pt-2">
         <span className="mb-3 mr-3 flex gap-2">
-          <i className="h-3.5 w-3.5 rounded-full bg-orange" />
-          <i className="h-3.5 w-3.5 rounded-full bg-yellow" />
-          <i className="h-3.5 w-3.5 rounded-full bg-blue" />
+          <i className="h-3.5 w-3.5 rounded-full bg-primary" />
+          <i className="h-3.5 w-3.5 rounded-full bg-primary-soft" />
+          <i className="h-3.5 w-3.5 rounded-full bg-accent-soft" />
         </span>
         {tab("site", "◆ abin.dev")}
         {tab("terminal", ">_ zsh")}
         {/* browser profile */}
         <span className="mb-1.5 ml-auto flex items-center gap-2 rounded-full border border-line bg-panel py-1 pl-1 pr-3">
-          <img src={AVATAR} alt="Abin Mathew" width={32} height={32} className="h-8 w-8 rounded-full object-cover ring-2 ring-orange" />
+          <img src={AVATAR} alt="Abin Mathew" width={32} height={32} className="h-8 w-8 rounded-full object-cover ring-2 ring-primary" />
           <span className="font-mono text-[14px] text-mute">abin</span>
         </span>
       </div>

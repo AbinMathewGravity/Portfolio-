@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Abin Mathew — React / React Native Developer</title>
     <meta name="description" content="Abin Mathew, React and React Native developer in Thiruvananthapuram. Web + mobile apps in TypeScript, with .NET APIs behind them." />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#07080f" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <!-- link previews (LinkedIn, WhatsApp, Slack) -->
@@ -19,6 +19,15 @@
     <!-- fonts are chosen in src/shared/styles/theme.css; connect early so they load fast -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- no white flash / no font-swap blink: dark from the first byte, app fades in once fonts are ready -->
+    <style>
+      html, body { background: #07080f; color: #f2f4ff; margin: 0; }
+      #root { opacity: 0; }
+      html.ready #root { opacity: 1; transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+      @media (prefers-reduced-motion: reduce) { html.ready #root { transition: none; } }
+    </style>
+    <noscript><style>#root { opacity: 1; }</style></noscript>
 
     <!-- first image the visitor sees inside the laptop -->
     <link rel="preload" as="image" href="/me/avatar.webp" type="image/webp" />

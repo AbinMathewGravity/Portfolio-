@@ -8,21 +8,21 @@ import { PulseDot } from "@/shared/ui/PulseDot";
 import { LANG_LABEL, buildFiles, type IdeFile, type Lang, type Tok } from "./ideFiles";
 
 const TOK: Record<NonNullable<Tok["c"]>, string> = {
-  kw: "text-purple",
-  str: "text-orange",
+  kw: "text-accent",
+  str: "text-primary",
   cm: "text-mute/70",
   doc: "text-doc",
-  ty: "text-blue-glow",
-  num: "text-yellow",
-  fn: "text-yellow",
+  ty: "text-accent-text",
+  num: "text-primary-soft",
+  fn: "text-primary-soft",
   h: "font-bold text-text",
   pun: "text-text/60",
 };
 const BADGE: Record<Lang, { label: string; cls: string }> = {
-  ts: { label: "TS", cls: "text-blue-glow" },
-  cs: { label: "C#", cls: "text-purple" },
-  md: { label: "M↓", cls: "text-orange" },
-  json: { label: "{}", cls: "text-yellow" },
+  ts: { label: "TS", cls: "text-accent-text" },
+  cs: { label: "C#", cls: "text-accent" },
+  md: { label: "M↓", cls: "text-primary" },
+  json: { label: "{}", cls: "text-primary-soft" },
 };
 const ROOT = "nira-systems";
 
@@ -48,12 +48,12 @@ export function ExperienceIDE() {
   const dirs = ["frontend", "backend"] as const;
 
   return (
-    <m.div {...reveal(3)} className="overflow-hidden rounded-2xl border border-line bg-code shadow-[0_30px_80px_-40px_color-mix(in_oklab,var(--color-blue)_50%,transparent)] md:col-span-6">
+    <m.div {...reveal(3)} className="overflow-hidden rounded-2xl border border-line bg-code shadow-[0_30px_80px_-40px_color-mix(in_oklab,var(--color-accent-soft)_50%,transparent)] md:col-span-6">
       {/* title bar */}
       <div className="flex items-center gap-2 border-b border-line bg-void-2 px-4 py-2.5" aria-hidden>
-        <span className="h-3 w-3 rounded-full bg-orange" />
-        <span className="h-3 w-3 rounded-full bg-yellow" />
-        <span className="h-3 w-3 rounded-full bg-blue" />
+        <span className="h-3 w-3 rounded-full bg-primary" />
+        <span className="h-3 w-3 rounded-full bg-primary-soft" />
+        <span className="h-3 w-3 rounded-full bg-accent-soft" />
         <span className="mx-auto font-mono text-xs text-mute">{ROOT} — experience</span>
       </div>
 
@@ -106,7 +106,7 @@ export function ExperienceIDE() {
       </div>
 
       {/* status bar */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line bg-blue/15 px-4 py-1.5 font-mono text-[11px] text-text/80">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line bg-accent-soft/15 px-4 py-1.5 font-mono text-[11px] text-text/80">
         <span>⎇ main</span>
         <span className="flex items-center gap-1.5"><PulseDot size={1.5} pings={3} /> {job.company} · {durationSince(job.start)}</span>
         <span className="ml-auto">{LANG_LABEL[active.lang]}</span>
@@ -125,7 +125,7 @@ function FileItem({ file, depth, active, onOpen }: { file: IdeFile; depth: 1 | 2
       className={cn(
         "flex w-max shrink-0 items-center gap-2 rounded-md py-1 pr-3 text-left transition md:w-full",
         depth === 1 ? "pl-3 md:pl-5" : "pl-3 md:pl-10",
-        on ? "bg-blue/15 text-text" : "text-mute hover:bg-white/[0.03] hover:text-text",
+        on ? "bg-accent-soft/15 text-text" : "text-mute hover:bg-white/[0.03] hover:text-text",
       )}
     >
       <span className={cn("w-5 text-[11px]", BADGE[file.lang].cls)}>{BADGE[file.lang].label}</span>

@@ -1,3 +1,4 @@
+import { tone } from "@/shared/theme";
 // Diagonal studio light beams (cheap: gradients + transform-only sway).
 export function LightBeams() {
   return (
@@ -14,7 +15,7 @@ export function LightBeams() {
             left: b.left,
             width: b.w,
             animationDelay: b.d,
-            background: "linear-gradient(to bottom, color-mix(in oklab, var(--color-text) 8%, transparent), color-mix(in oklab, var(--color-text) 2%, transparent) 55%, transparent 75%)",
+            background: `linear-gradient(to bottom, ${tone("text", 8)}, ${tone("text", 2)} 55%, transparent 75%)`,
           }}
         />
       ))}

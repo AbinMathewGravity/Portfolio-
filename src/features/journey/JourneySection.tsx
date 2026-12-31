@@ -6,6 +6,7 @@ import { yearsSince } from "@/shared/lib/time";
 import { CountUp } from "@/shared/ui/CountUp";
 import { SectionLabel } from "@/shared/ui/SectionLabel";
 import { ReleaseTrack } from "./ReleaseTrack";
+import { reveal } from "@/shared/lib/motion";
 
 export default function JourneySection() {
   const stats = [
@@ -17,31 +18,30 @@ export default function JourneySection() {
 
   return (
     <section id="timeline" className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-12 md:py-16">
-      <SectionLabel file="CHANGELOG.md" title="The journey so far" />
-      <p className="-mt-4 mb-8 max-w-xl text-mute">
+      <SectionLabel file="CHANGELOG.md" title="The journey so far" echo="SHIPPED" />
+      <m.p {...reveal(2)} className="-mt-4 mb-8 max-w-xl text-mute">
         Every developer ships versions of themselves. Here are mine — pick a release to see what changed.
-      </p>
+      </m.p>
 
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map((s, i) => (
           <m.div
             key={s.label}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px 0px" }}
-            transition={{ delay: i * 0.1, duration: 0.5 }}
+            {...reveal(i)}
             className="glass rounded-xl p-4"
           >
-            <p className="text-3xl font-bold tabular-nums md:text-4xl">
+            <p className="font-display text-3xl font-bold tabular-nums md:text-4xl">
               <CountUp value={s.value} delay={i * 0.1} />
-              <span className="text-orange">{s.suffix}</span>
+              <span className="text-primary">{s.suffix}</span>
             </p>
             <p className="mt-1 font-mono text-[11px] text-mute">{s.label}</p>
           </m.div>
         ))}
       </div>
 
-      <ReleaseTrack />
+      <m.div {...reveal(0)}>
+        <ReleaseTrack />
+      </m.div>
     </section>
   );
 }

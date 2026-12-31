@@ -5,7 +5,7 @@ export function SkillMarquee({ items, reverse = false }: { items: string[]; reve
   const row = (hidden?: boolean) => (
     <div aria-hidden={hidden} className="flex shrink-0 gap-3 pr-3">
       {items.map((s) => (
-        <span key={s} className="whitespace-nowrap rounded-full border border-line bg-panel px-4 py-1.5 font-mono text-xs text-mute transition hover:border-orange/50 hover:text-orange">
+        <span key={s} className="whitespace-nowrap rounded-full border border-line bg-panel px-4 py-1.5 font-mono text-xs text-mute transition hover:border-primary/50 hover:text-primary">
           {s}
         </span>
       ))}

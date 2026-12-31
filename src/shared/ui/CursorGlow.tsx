@@ -1,6 +1,7 @@
 import { m, useMotionValue, useSpring } from "motion/react";
 import { useEffect } from "react";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { tone } from "@/shared/theme";
 
 // Soft blue glow that trails the cursor. Off on touch devices.
 export function CursorGlow() {
@@ -21,7 +22,7 @@ export function CursorGlow() {
   return (
     <m.div
       aria-hidden
-      style={{ x: sx, y: sy, background: "radial-gradient(circle, color-mix(in oklab, var(--color-blue) 18%, transparent), transparent 65%)" }}
+      style={{ x: sx, y: sy, background: `radial-gradient(circle, ${tone("accentSoft", 18)}, transparent 65%)` }}
       className="pointer-events-none fixed left-0 top-0 z-0 h-[400px] w-[400px] rounded-full will-change-transform"
     />
   );

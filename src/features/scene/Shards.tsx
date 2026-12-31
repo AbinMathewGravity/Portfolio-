@@ -1,4 +1,5 @@
 import { m, useTransform, type MotionValue } from "motion/react";
+import { color, mix, tone } from "@/shared/theme";
 
 const SHAPES = [
   "polygon(20% 0%, 90% 15%, 100% 70%, 45% 100%, 0% 55%)",
@@ -37,7 +38,7 @@ function ShardPiece({ s, shape, mx, my }: { s: Shard; shape: string; mx: MotionV
   return (
     <m.div style={{ x, y, left: s.x, top: s.y }} className="absolute">
       {s.lit && (
-        <div className="absolute -inset-6 rounded-full" style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--color-orange) 25%, transparent), transparent 70%)" }} />
+        <div className="absolute -inset-6 rounded-full" style={{ background: `radial-gradient(circle, ${tone("primary", 25)}, transparent 70%)` }} />
       )}
       <div
         className="shard"
@@ -48,8 +49,8 @@ function ShardPiece({ s, shape, mx, my }: { s: Shard; shape: string; mx: MotionV
           ["--r" as string]: `${s.rot}deg`,
           animationDuration: `${s.dur}s`,
           background: s.lit
-            ? "linear-gradient(135deg, color-mix(in oklab, var(--color-orange) 60%, white), var(--color-orange) 35%, color-mix(in oklab, var(--color-orange) 35%, black))"
-            : "linear-gradient(135deg, var(--color-mute), var(--color-metal-hi) 45%, var(--color-void))",
+            ? `linear-gradient(135deg, ${mix("primary", 60, "white")}, ${color.primary} 35%, ${mix("primary", 35, "black")})`
+            : `linear-gradient(135deg, ${color.mute}, ${color.metalHi} 45%, ${color.void})`,
         }}
       />
     </m.div>

@@ -8,8 +8,10 @@ React 19 · TypeScript · Tailwind CSS v4 · Motion (LazyMotion) · Vite.
     npm run dev        # local
     npm run build      # type-check + production build → dist/
 
-Optional: copy `.env.example` to `.env` and set `VITE_CONTACT_ENDPOINT` (e.g. a Formspree URL)
-so the contact form sends straight to your inbox. Without it, the form opens the visitor's mail app.
+Contact form sends straight to the inbox in `src/content/profile.ts` via FormSubmit (free, no backend).
+**One-time:** the first message sends you an "Activate Form" email — click it. Until then, visitors get
+one-tap Gmail / Outlook / WhatsApp buttons instead, so nothing is ever a dead end.
+Optional: put the alias FormSubmit gives you (or a Formspree URL) in `VITE_CONTACT_ENDPOINT` — see `.env.example`.
 
 ## Edit content (no component changes needed)
 | What | File |
@@ -29,26 +31,49 @@ Every "years" number is computed from the job `start` date — nothing to update
         workspace/    hero scene, laptop screen (site + terminal tabs)
         laptop/       CSS 3D laptop, fixed-size screen viewport
         scene/        stars, light beams, floating shards
-        about/        Where I work: JobCard, PortraitCard, ImpactCard, DotnetCard, SkillMarquee
+        about/        Where I work: RoleHero (role + photo in one scene), ExperienceIDE, SkillMarquee
         projects/     project showcase
         journey/      changelog: ReleaseTrack + ReleaseNotes
         terminal/     TerminalView (reusable), commands, section
         contact/      ContactActions + ContactForm
         nav/ boot/ desktop/
       shared/
-        ui/           Tag, PulseDot, CountUp, Icon, Toast, SectionLabel, accent colors…
+        theme/        theme.css (values) + index.ts (color, tone, font, ACCENT) — see "Theme"
+        ui/           Tag, PulseDot, CountUp, Icon, Toast, SectionLabel, GlowRing…
         lib/          cn, time (years since start), motion presets, contact adapter
         hooks/        useMediaQuery, usePauseOffscreen
 
-## Theme (colors + fonts) — one file
-Everything visual comes from **`src/shared/styles/theme.css`**:
-- brand colors (blue ↔ orange, purple ↔ yellow), text, surfaces, laptop metal
-- the font URL and the two font families
+## Theme (colors + fonts) — one folder: `src/shared/theme/`
+| File | What it holds |
+|---|---|
+| `theme.css` | the **values**: brand colors, text, surfaces, laptop metal, font URL + families. Change here → whole site follows. |
+| `index.ts` | the **one import** for components: `color`, `tone`, `mix`, `font`, `ACCENT`, `accentAt` |
+| `applyTheme.ts` | copies the theme into the browser bar color + favicon at startup |
 
-Change a value there and the whole site follows — Tailwind classes, inline glows,
-the laptop, terminal, cards, the browser theme color and the favicon (`src/shared/theme/applyTheme.ts`).
-In code, never write hex: use classes (`bg-panel`, `text-orange`) or `var(--color-*)`;
-for a color at some opacity in inline styles use `tone("orange", 20)` from `src/shared/ui/accent.ts`.
+Token names are **roles**, not hues. Colors follow the **Paletton** method: one base hue,
+a scheme on the color wheel, and the same shade ramp for each hue.
+Scheme now: **triad** around Electric Cobalt → Acid Lime + Electric Violet.
+
+| Role | Now | Used for |
+|---|---|---|
+| `primary` / `-soft` / `-dim` | Acid Lime `#B6FF00` | buttons, active states, highlights (~10%) |
+| `accent` / `-soft` / `-text` / `-dim` | Electric Cobalt `#1F4FFF` | glow, structure, borders (~30%) |
+| `tertiary` / `-soft` | Electric Violet `#B44DFF` | rare spark: one project, one release |
+| `void` … `line` | midnight black, cobalt-tinted | surfaces (~60%) |
+
+Fonts follow NN/g "Pairing Typefaces": one job per face, hierarchy by weight.
+
+| Class | Face | Job |
+|---|---|---|
+| `font-display` (+ all `h1`–`h4`) | Space Grotesk | headings, big numbers — never body |
+| `font-sans` (default) | Inter, `cv05`+`cv08` so 1 / I / l differ | all body text |
+| `font-mono` | JetBrains Mono | code, terminal, labels |
+
+Rules:
+- Classes: `bg-primary`, `text-accent-text`, `border-line`, `font-mono` …
+- Inline styles: `import { color, tone } from "@/shared/theme"` → `style={{ background: tone("primary", 20) }}`
+- Never write a hex code or a font name in a component.
+- New color token: add it to `theme.css` **and** to `TOKENS` in `index.ts` (dev console warns if they differ).
 
 ## Performance notes
 - `m` components + `LazyMotion(domAnimation)` instead of full `motion` (~13 kB gzip less).

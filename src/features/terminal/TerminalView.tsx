@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { profile } from "@/content/profile";
-import { COMMAND_NAMES, runCommand, type Ask, type CommandResult, type Line } from "./commands";
+import { COMMAND_NAMES, runCommand, welcome, type Ask, type CommandResult, type Line } from "./commands";
 
-export type TerminalHandle = { run: (cmd: string) => void; focus: () => void };
+export type TerminalHandle = { run: (cmd: string) => void; cancel: () => void; focus: () => void };
 
 type Props = {
   ref?: Ref<TerminalHandle>;
@@ -11,32 +11,34 @@ type Props = {
   onScriptDone?: () => void;
   /** handle host-specific commands first; return lines to stop default handling */
   intercept?: (cmd: string) => Line[] | null;
+  /** tells the host when a guided question (e.g. send) is waiting for an answer */
+  onAskChange?: (asking: boolean) => void;
   className?: string;
 };
 
 const COLOR: Record<Line["kind"], string> = {
   in: "text-text",
   out: "text-text/80",
-  err: "text-yellow",
-  accent: "text-orange",
+  err: "text-primary-soft",
+  accent: "text-primary",
   dim: "text-mute",
 };
 
 function Prompt({ ask }: { ask?: string }) {
-  if (ask) return <span className="mr-2 shrink-0 text-yellow">{ask}</span>;
+  if (ask) return <span className="mr-2 shrink-0 text-primary-soft">{ask}</span>;
   return (
     <span className="mr-2 shrink-0">
-      <span className="text-orange">{profile.handle}</span>
+      <span className="text-primary">{profile.handle}</span>
       <span className="text-mute">@</span>
-      <span className="text-blue-glow">workspace</span>
+      <span className="text-accent-text">workspace</span>
       <span className="text-mute">:~$</span>
     </span>
   );
 }
 
-export function TerminalView({ ref, script, onScriptDone, intercept, className = "" }: Props) {
+export function TerminalView({ ref, script, onScriptDone, intercept, onAskChange, className = "" }: Props) {
   const [lines, setLines] = useState<Line[]>(
-    script?.length ? [] : [{ kind: "dim", text: "type 'help' to start · Tab completes · ↑ history" }],
+    script?.length ? [] : welcome(),
   );
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(Boolean(script?.length));
@@ -48,7 +50,9 @@ export function TerminalView({ ref, script, onScriptDone, intercept, className =
   const input = useRef<HTMLInputElement>(null);
   const doneRef = useRef(onScriptDone);
   const interceptRef = useRef(intercept);
-  useEffect(() => { doneRef.current = onScriptDone; interceptRef.current = intercept; });
+  const askCb = useRef(onAskChange);
+  useEffect(() => { doneRef.current = onScriptDone; interceptRef.current = intercept; askCb.current = onAskChange; });
+  useEffect(() => { askCb.current?.(Boolean(ask)); }, [ask]);
 
   const apply = useCallback((echo: Line, res: CommandResult) => {
     if (res === "clear") { askRef.current = null; setAsk(null); setLines([]); return; }
@@ -59,10 +63,16 @@ export function TerminalView({ ref, script, onScriptDone, intercept, className =
     setLines((l) => [...l, echo, ...body]);
   }, []);
 
-  const exec = useCallback((raw: string) => {
+  const exec = useCallback((raw: string, asCommand = false) => {
     const cmd = raw.trim();
     hIdx.current = -1;
-    // answering a guided question
+    // a click (chip / line) is always a command: drop any half-done guided question first
+    if (asCommand && askRef.current) {
+      askRef.current = null;
+      setAsk(null);
+      setLines((l) => [...l, { kind: "dim", text: "^C cancelled" }]);
+    }
+    // typed answer to a guided question
     const pending = askRef.current;
     if (pending) {
       apply({ kind: "dim", text: `${pending.prompt} ${cmd}` }, pending.next(cmd));
@@ -84,7 +94,14 @@ export function TerminalView({ ref, script, onScriptDone, intercept, className =
     setLines((l) => [...l, { kind: "dim", text: "^C cancelled" }]);
   };
 
-  useImperativeHandle(ref, () => ({ run: exec, focus: () => input.current?.focus({ preventScroll: true }) }), [exec]);
+  useImperativeHandle(ref, () => ({ run: (c: string) => exec(c, true), cancel: () => cancel(), focus: () => input.current?.focus({ preventScroll: true }) }), [exec]);
+
+  const clickLine = (l: Line) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (busy) return;
+    if (l.run) exec(l.run, true);
+    else if (l.fill) { setValue(l.fill); input.current?.focus({ preventScroll: true }); }
+  };
 
   // Keep newest line visible inside the box only; never scroll the page.
   useEffect(() => {
@@ -139,16 +156,27 @@ export function TerminalView({ ref, script, onScriptDone, intercept, className =
               href={l.href}
               onClick={(e) => e.stopPropagation()}
               {...(l.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-              className={`${COLOR[l.kind]} underline decoration-line underline-offset-4 hover:text-orange hover:decoration-orange`}
+              className={`${COLOR[l.kind]} underline decoration-line underline-offset-4 hover:text-primary hover:decoration-primary`}
             >
               {l.text}
             </a>
           </p>
+        ) : l.run || l.fill ? (
+          <button
+            key={i}
+            type="button"
+            onClick={clickLine(l)}
+            title={l.run ? `run: ${l.run}` : `type: ${l.fill}…`}
+            className={`group block w-full whitespace-pre-wrap rounded text-left ${COLOR[l.kind]} transition hover:bg-primary/10 hover:text-primary`}
+          >
+            {l.text}
+            <span className="ml-2 text-primary opacity-0 transition group-hover:opacity-100">↵</span>
+          </button>
         ) : (
           <p key={i} className={`whitespace-pre-wrap ${COLOR[l.kind]}`}>{l.text}</p>
         ),
       )}
-      <form onSubmit={(e) => { e.preventDefault(); if (!busy) { exec(value); setValue(""); } }} className="mt-2 flex">
+      <form onSubmit={(e) => { e.preventDefault(); if (!busy) { exec(value); setValue(""); } }} className="mt-2 flex items-center">
         <Prompt ask={ask?.prompt} />
         <input
           ref={input}
@@ -157,10 +185,11 @@ export function TerminalView({ ref, script, onScriptDone, intercept, className =
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKey}
           aria-label="terminal input"
+          placeholder={busy ? "" : ask ? "type your answer · Esc to cancel" : "type a command or a question…"}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
-          className="min-w-0 flex-1 bg-transparent text-text caret-yellow outline-none"
+          className="min-w-0 flex-1 bg-transparent text-text caret-primary-soft outline-none placeholder:text-mute/50"
         />
       </form>
     </div>

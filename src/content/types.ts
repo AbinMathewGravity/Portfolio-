@@ -1,5 +1,5 @@
 // Single source of truth for portfolio content shapes.
-export type Accent = "blue" | "purple" | "orange" | "yellow";
+export type Accent = "accentSoft" | "accent" | "primary" | "primarySoft" | "tertiary";
 
 export type Project = {
   id: string;

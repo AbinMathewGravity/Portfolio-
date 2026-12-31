@@ -34,9 +34,9 @@ export function BootScreen({ onDone }: { onDone: () => void }) {
     >
       <div className="w-[min(90vw,560px)] space-y-1">
         {LINES.slice(0, n).map((l, i) => (
-          <p key={i} className={i === LINES.length - 1 ? "text-orange" : "text-blue-glow"}>{l}</p>
+          <p key={i} className={i === LINES.length - 1 ? "text-primary" : "text-accent-text"}>{l}</p>
         ))}
-        <span className="inline-block h-4 w-2 animate-pulse bg-yellow" />
+        <span className="inline-block h-4 w-2 animate-pulse bg-primary-soft" />
         <p className="pt-6 text-xs text-mute">press any key to skip</p>
       </div>
     </m.div>

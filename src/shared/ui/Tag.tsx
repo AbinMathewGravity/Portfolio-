@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Accent } from "@/content/types";
 import { cn } from "@/shared/lib/cn";
-import { ACCENT } from "./accent";
+import { ACCENT } from "@/shared/theme";
 
 /** Small mono pill for tech / labels. No accent = neutral. */
 export function Tag({ children, accent, className }: { children: ReactNode; accent?: Accent; className?: string }) {
