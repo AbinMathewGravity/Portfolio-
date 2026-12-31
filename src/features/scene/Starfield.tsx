@@ -1,11 +1,12 @@
 import { useMemo } from "react";
+import { tone } from "@/shared/theme";
 
 function stars(n: number, seed: number) {
   let s = seed;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   return Array.from({ length: n }, () => {
     const a = (0.25 + rnd() * 0.75).toFixed(2);
-    return `${Math.round(rnd() * 2400)}px ${Math.round(rnd() * 1400)}px color-mix(in oklab, var(--color-text) ${Math.round(+a * 100)}%, transparent)`;
+    return `${Math.round(rnd() * 2400)}px ${Math.round(rnd() * 1400)}px ${tone("text", Math.round(+a * 100))}`;
   }).join(",");
 }
 

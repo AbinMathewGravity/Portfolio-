@@ -14,7 +14,7 @@ export const projects: Project[] = [
       "Fixed performance issues and oversized API payloads; supported production releases",
     ],
     links: {},
-    accent: "orange",
+    accent: "primary",
   },
   {
     id: "school-erp",
@@ -29,7 +29,7 @@ export const projects: Project[] = [
       "JWT auth with role-based access for parent, teacher, student, admin and super admin",
     ],
     links: {},
-    accent: "blue",
+    accent: "accentSoft",
   },
   {
     id: "do-good-drive",
@@ -43,7 +43,7 @@ export const projects: Project[] = [
       "Added school support to a shared six-step event wizard without breaking NGO and corporate flows",
     ],
     links: {},
-    accent: "purple",
+    accent: "accent",
   },
   {
     id: "ai-resume-matcher",
@@ -57,7 +57,7 @@ export const projects: Project[] = [
       "Playwright to collect job descriptions from external sites",
     ],
     links: {},
-    accent: "yellow",
+    accent: "primarySoft",
   },
   {
     id: "prescribe-ease",
@@ -70,6 +70,6 @@ export const projects: Project[] = [
       "Patient prescription history view",
     ],
     links: {},
-    accent: "blue",
+    accent: "tertiary",
   },
 ];

@@ -3,6 +3,7 @@ import { copyText } from "@/shared/lib/contact";
 import { cn } from "@/shared/lib/cn";
 import { Icon, type IconName } from "./Icon";
 import { useToast } from "./Toast";
+import { HOVER_FILL } from "./fx";
 
 type Opt = { label: string; hint: string; icon: IconName; href?: string; external?: boolean; onClick?: () => void };
 
@@ -26,14 +27,14 @@ export function SendOptions({ subject, body, copyValue, whatsappText, className 
       {opts.map((o) => {
         const inner = (
           <>
-            <span className="text-orange"><Icon name={o.icon} size={16} /></span>
+            <span className="text-primary"><Icon name={o.icon} size={16} /></span>
             <span className="min-w-0">
               <span className="block text-sm font-medium">{o.label}</span>
               <span className="block truncate font-mono text-[10px] text-mute">{o.hint}</span>
             </span>
           </>
         );
-        const cls = "flex items-center gap-2.5 rounded-lg border border-line bg-void-2 px-3 py-2 text-left transition hover:border-orange/60";
+        const cls = `${HOVER_FILL} flex items-center gap-2.5 rounded-lg border border-line bg-void-2 px-3 py-2 text-left`;
         return o.href ? (
           <a key={o.label} href={o.href} {...(o.external ? { target: "_blank", rel: "noreferrer" } : {})} className={cls}>{inner}</a>
         ) : (

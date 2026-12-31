@@ -1,26 +1,29 @@
-@import "./theme.css";
+@import "../theme/theme.css";
 @import "tailwindcss";
 
-/* Global styles + utilities. All colors/fonts come from theme.css. */
+/* Global styles + utilities. All colors/fonts come from src/shared/theme/theme.css. */
 
 
 @layer base {
-  html { background: var(--color-void); color: var(--color-text); font-family: var(--font-display); scroll-behavior: smooth; }
+  html { background: var(--color-void); color: var(--color-text); font-family: var(--font-sans); font-feature-settings: "cv05", "cv08"; scroll-behavior: smooth; }
+  /* one display face for headings only — body stays Inter (see theme.css) */
+  h1, h2, h3, h4 { font-family: var(--font-display); font-feature-settings: normal; }
+  code, pre, kbd, samp { font-family: var(--font-mono); font-feature-settings: normal; }
   /* nothing may ever cause sideways scroll on small screens (clip keeps sticky working) */
   html, body { overflow-x: clip; }
   /* big monitors: scale the whole rem-based layout up a little */
   @media (min-width: 1920px) { html { font-size: 112.5%; } }
   @media (min-width: 2400px) { html { font-size: 125%; } }
-  ::selection { background: var(--color-orange); color: var(--color-void); }
-  :focus-visible { outline: 2px solid var(--color-yellow); outline-offset: 3px; }
+  ::selection { background: var(--color-primary); color: var(--color-void); }
+  :focus-visible { outline: 2px solid var(--color-primary-soft); outline-offset: 3px; }
 }
 
 @utility glass {
   background: color-mix(in oklab, var(--color-panel) 88%, transparent);
   border: 1px solid var(--color-line);
 }
-@utility glow-blue { box-shadow: 0 0 40px -10px var(--color-blue); }
-@utility glow-orange { box-shadow: 0 0 40px -10px var(--color-orange); }
+@utility glow-accent-soft { box-shadow: 0 0 40px -10px var(--color-accent-soft); }
+@utility glow-primary { box-shadow: 0 0 40px -10px var(--color-primary); }
 @utility grid-bg {
   background-image:
     linear-gradient(var(--color-line) 1px, transparent 1px),
@@ -39,11 +42,11 @@
 
 /* ---------- cinematic hero ---------- */
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-.twinkle { animation: twinkle 5s ease-in-out infinite; }
-.twinkle-slow { animation: twinkle 9s ease-in-out infinite -3s; }
+.twinkle { animation: twinkle 5s ease-in-out infinite; will-change: opacity; }
+.twinkle-slow { animation: twinkle 9s ease-in-out infinite -3s; will-change: opacity; }
 
 @keyframes beam { 0%, 100% { transform: rotate(24deg) translateX(0); } 50% { transform: rotate(27deg) translateX(30px); } }
-.beam { transform-origin: top center; animation: beam 12s ease-in-out infinite; }
+.beam { transform-origin: top center; animation: beam 12s ease-in-out infinite; will-change: transform; }
 
 @keyframes float-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
 .float-bob { animation: float-bob 6s ease-in-out infinite; }
@@ -62,12 +65,14 @@
 .crt { background-image: repeating-linear-gradient(to bottom, color-mix(in oklab, var(--color-text) 2%, transparent) 0 1px, transparent 1px 3px); }
 
 /* ---------- where I work ---------- */
-@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-@keyframes spin-angle { to { --angle: 360deg; } }
-.glow-border {
-  background: conic-gradient(from var(--angle), var(--color-line) 0deg, var(--color-blue) 60deg, var(--color-line) 120deg, var(--color-line) 180deg, var(--color-orange) 240deg, var(--color-line) 300deg);
-  animation: spin-angle 8s linear infinite;
+/* spinning border (see GlowRing.tsx) — rotates a layer, no per-frame repaint */
+.glow-ring { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; background: var(--color-line); }
+.glow-ring::before {
+  content: ""; position: absolute; inset: -100%;
+  background: conic-gradient(var(--color-line) 0deg, var(--color-accent-soft) 60deg, var(--color-line) 120deg, var(--color-line) 180deg, var(--color-primary) 240deg, var(--color-line) 300deg);
+  animation: spin 8s linear infinite; will-change: transform;
 }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 @keyframes marquee { to { transform: translateX(-50%); } }
 .marquee { animation: marquee 40s linear infinite; width: max-content; }
@@ -86,14 +91,99 @@
 }
 
 /* portrait card scan line */
-@keyframes scanline { from { top: -4rem; } to { top: 100%; } }
-.scanline { animation: scanline 5s linear infinite; }
+/* moves a full-height layer (transform only) so a 4rem light band sweeps down */
+.scanline {
+  position: absolute; inset: 0;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--color-accent-text) 15%, transparent), transparent) top / 100% 4rem no-repeat;
+  animation: scanline 5s linear infinite; will-change: transform;
+}
+@keyframes scanline { from { transform: translateY(-4rem); } to { transform: translateY(100%); } }
 
 /* foil-printed text (visiting card) */
 .foil-text {
-  background: linear-gradient(100deg, var(--color-orange) 0%, var(--color-yellow) 35%, color-mix(in oklab, var(--color-yellow) 30%, white) 50%, var(--color-yellow) 65%, var(--color-orange) 100%);
+  background: linear-gradient(100deg, var(--color-primary) 0%, var(--color-primary-soft) 35%, color-mix(in oklab, var(--color-primary-soft) 30%, white) 50%, var(--color-primary-soft) 65%, var(--color-primary) 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: foil 6s linear infinite;
 }
+/* shimmer only while hovered (repaints text) */
+.group:hover .foil-text, .foil-text:hover { animation: foil 3s linear infinite; }
 @keyframes foil { to { background-position: -200% 0; } }
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* ===================== motion effects (src/shared/ui/fx) ===================== */
+
+/* 2 · smooth-loader hover: soft fill + running bar */
+.fx-fill { position: relative; overflow: hidden; isolation: isolate; }
+.fx-fill::before, .fx-fill::after { content: ""; position: absolute; left: 0; pointer-events: none; z-index: -1; transform-origin: left; transform: scaleX(0); transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.fx-fill::before { inset: 0; background: color-mix(in oklab, var(--fx, var(--color-primary)) 14%, transparent); transition-delay: 0.05s; }
+.fx-fill::after { bottom: 0; height: 2px; width: 100%; background: var(--fx, var(--color-primary)); z-index: 1; }
+.fx-fill:hover::before, .fx-fill:hover::after, .fx-fill:focus-visible::before, .fx-fill:focus-visible::after { transform: scaleX(1); }
+
+/* 1 · card stack reveal */
+.card-stack-back { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s; transform: translate(calc(var(--i) * 8px), calc(var(--i) * 8px)) rotate(calc(var(--i) * 1.5deg)); opacity: calc(1 - var(--i) * 0.25); }
+.card-stack-front { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.card-stack-front > * { background-color: var(--color-panel); } /* opaque, so back cards never show through */
+@media (hover: hover) {
+  .card-stack:hover .card-stack-back { transform: translate(calc(var(--i) * 6%), calc(var(--i) * -3%)) rotate(calc(var(--i) * 2deg)); opacity: 1; }
+  .card-stack.fan-left:hover .card-stack-back { transform: translate(calc(var(--i) * -6%), calc(var(--i) * -3%)) rotate(calc(var(--i) * -2deg)); }
+  .card-stack:hover .card-stack-front { transform: translateY(-6px) rotate(-1deg); }
+  .card-stack.fan-left:hover .card-stack-front { transform: translateY(-6px) rotate(1deg); }
+}
+
+/* 4 · pixel reveal */
+@keyframes pixel-out {
+  0% { opacity: 1; }
+  40% { opacity: 1; background: color-mix(in oklab, var(--color-accent) 70%, var(--color-void)); }
+  70% { opacity: 0.6; background: var(--color-primary); }
+  100% { opacity: 0; transform: scale(0.6); }
+}
+.pixel-out { animation: pixel-out 0.5s steps(4, end) forwards; }
+
+/* 6 · parallax outline word */
+.outline-word {
+  font-size: clamp(5rem, 16vw, 15rem);
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--color-accent-soft) 22%, transparent);
+  will-change: transform; /* own layer: parallax moves it without repaint */
+}
+
+/* Inter's cv05/cv08 mean something else in the other two faces — reset them there */
+.font-mono, .font-display { font-feature-settings: normal; }
+
+/* ================= ENTRANCE: fade + rise =================
+   .enter            → plays on mount (above the fold). Stagger: style={{ "--i": n }}
+                       (delay = n × --rise-stagger).
+   .enter-wait       → hidden, for something that will get .enter a moment later
+                       (e.g. hero waits for the boot screen).
+   Starts at opacity 0 and keeps the end state (fill-mode forwards) → no blink.
+   Below the fold, Motion's whileInView does the same move: shared/lib/motion.ts.
+   Only opacity + transform. Reduced motion: never hidden, never moves. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translate3d(0, var(--rise-y), 0); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter-wait { opacity: 0; }
+  .enter {
+    opacity: 0;
+    animation: rise-in var(--rise-duration) var(--ease-rise) calc(var(--i, 0) * var(--rise-stagger)) forwards;
+  }
+}
+
+/* ---------- cursor spotlight (shared/ui/fx/spotlight.ts) ---------- */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::after {
+  /* z -1 inside the isolated card: above its background, under its content */
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity 0.35s var(--ease-rise);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--spot, var(--color-accent-soft)) 18%, transparent), transparent 65%);
+}
+@media (hover: hover) { .spotlight:hover::after { opacity: 1; } }
+
+/* tenure bar fill (Where I work) */
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }

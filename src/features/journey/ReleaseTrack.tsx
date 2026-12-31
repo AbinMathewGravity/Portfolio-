@@ -1,8 +1,9 @@
 import { AnimatePresence, m, useInView } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { journey } from "@/content/journey";
-import { ACCENT } from "@/shared/ui/accent";
+import { ACCENT } from "@/shared/theme";
 import { ReleaseNotes } from "./ReleaseNotes";
+import { HOVER_FILL } from "@/shared/ui/fx";
 
 const AUTOPLAY_MS = 6000;
 
@@ -49,7 +50,7 @@ export function ReleaseTrack() {
         <div className="relative min-w-[720px]">
           <div className="absolute left-[6%] right-[6%] top-[18px] h-[3px] rounded-full bg-line" />
           <m.div
-            className="absolute left-[6%] top-[18px] h-[3px] rounded-full bg-gradient-to-r from-purple via-blue to-orange"
+            className="absolute left-[6%] top-[18px] h-[3px] rounded-full bg-gradient-to-r from-accent via-accent-soft to-primary"
             animate={{ width: `${fill * 0.88}%` }}
             transition={{ type: "spring", stiffness: 80, damping: 20 }}
           />
@@ -68,12 +69,12 @@ export function ReleaseTrack() {
                     className="group flex flex-col items-center outline-none"
                   >
                     <span
-                      className={`relative grid h-10 w-10 place-items-center rounded-full border-2 font-mono text-[11px] font-bold transition-all duration-300 group-focus-visible:ring-2 group-focus-visible:ring-yellow ${
+                      className={`relative grid h-10 w-10 place-items-center rounded-full border-2 font-mono text-[11px] font-bold transition-all duration-300 group-focus-visible:ring-2 group-focus-visible:ring-primary-soft ${
                         on ? `${a.bg} border-transparent text-void shadow-[0_0_24px_4px] ${a.glow} scale-110` : done ? `${a.border} bg-panel ${a.text}` : "border-line bg-void-2 text-mute group-hover:border-mute"
                       }`}
                     >
                       {done ? "✓" : c.version.replace("v", "")}
-                      {c.current && <span className="absolute -right-1 -top-1 h-3 w-3 animate-pulse rounded-full border-2 border-void bg-orange" />}
+                      {c.current && <span className="absolute -right-1 -top-1 h-3 w-3 animate-pulse rounded-full border-2 border-void bg-primary" />}
                     </span>
                     <span className={`mt-3 font-mono text-[11px] ${on ? a.text : "text-mute"}`}>{c.version} · {c.when}</span>
                     <span className={`mt-0.5 max-w-[130px] text-xs leading-tight transition-colors ${on ? "text-text" : "text-mute group-hover:text-text/80"}`}>{c.title}</span>
@@ -95,12 +96,12 @@ export function ReleaseTrack() {
           <ReleaseNotes key={ch.version} ch={ch} />
         </AnimatePresence>
         <div className="flex items-center justify-between border-t border-line px-6 py-3 font-mono text-[11px] text-mute">
-          <button onClick={() => pick(Math.max(active - 1, 0))} disabled={active === 0} className="hover:text-text disabled:opacity-30">← prev</button>
+          <button onClick={() => pick(Math.max(active - 1, 0))} disabled={active === 0} className={`${HOVER_FILL} rounded px-2 py-1 hover:text-text disabled:opacity-30`}>← prev</button>
           <span className="hidden sm:inline">{auto ? "auto-playing · click a release to take over" : "← → keys work too"}</span>
           {active < last ? (
-            <button onClick={() => pick(active + 1)} className="hover:text-text">next →</button>
+            <button onClick={() => pick(active + 1)} className={`${HOVER_FILL} rounded px-2 py-1 hover:text-text`}>next →</button>
           ) : (
-            <a href="#contact" className="text-orange hover:underline">v4.0 — your team? →</a>
+            <a href="#contact" className="text-primary hover:underline">v4.0 — your team? →</a>
           )}
         </div>
       </div>

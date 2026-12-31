@@ -3,11 +3,18 @@
  * the browser UI color (<meta name="theme-color">) and the favicon.
  * Runs once at startup, so changing theme.css updates these too.
  */
+import { TOKENS, cssVarName } from "./index";
+
 export function applyTheme() {
   const css = getComputedStyle(document.documentElement);
+  // dev safety net: TOKENS (index.ts) and theme.css must list the same colors
+  if (import.meta.env.DEV) {
+    const missing = TOKENS.filter((t) => !css.getPropertyValue(cssVarName(t)).trim());
+    if (missing.length) console.warn("[theme] in TOKENS but missing from theme.css:", missing.map(cssVarName));
+  }
   const v = (name: string) => css.getPropertyValue(`--color-${name}`).trim();
   const bg = v("void");
-  const accent = v("orange");
+  const accent = v("primary");
   if (!bg || !accent) return;
 
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);

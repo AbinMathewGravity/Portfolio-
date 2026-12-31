@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, LazyMotion, domAnimation } from "motion/react";
+import { AnimatePresence, LazyMotion, MotionConfig, domAnimation } from "motion/react";
 import { BootScreen } from "@/features/boot/BootScreen";
 import { Workspace } from "@/features/workspace/Workspace";
 import AboutSection from "@/features/about/AboutSection";
@@ -9,8 +9,10 @@ import TerminalSection from "@/features/terminal/TerminalSection";
 import Contact from "@/features/contact/Contact";
 import { TopNav } from "@/features/nav/TopNav";
 import { CursorGlow } from "@/shared/ui/CursorGlow";
+import { CursorTrail } from "@/shared/ui/fx";
 import { SafeSection } from "@/shared/ui/SafeSection";
 import { ToastProvider } from "@/shared/ui/Toast";
+import { startSmoothScroll } from "@/shared/lib/smoothScroll";
 
 // Sections are small, so they load eagerly (keeps #anchor links working, no layout jumps).
 // Use React.lazy only for something genuinely heavy (e.g. a real 3D model).
@@ -29,9 +31,13 @@ export function App() {
     if (!location.hash) window.scrollTo(0, 0);
   }, []);
 
+  // Smooth wheel scrolling (mouse/trackpad only; off for reduced motion).
+  useEffect(() => startSmoothScroll(), []);
+
   return (
     // LazyMotion + `m` components: only the animation features we use get bundled.
     <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
       <ToastProvider>
         <AnimatePresence>
           {!booted && (
@@ -40,6 +46,7 @@ export function App() {
         </AnimatePresence>
 
         <CursorGlow />
+        <CursorTrail />
         <TopNav />
         <main className="relative">
           <Workspace ready={booted} />
@@ -50,6 +57,7 @@ export function App() {
           ))}
         </main>
       </ToastProvider>
+      </MotionConfig>
     </LazyMotion>
   );
 }

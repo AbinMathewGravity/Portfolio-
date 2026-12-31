@@ -1,7 +1,9 @@
-import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react";
+import { AnimatePresence, m, useMotionValueEvent } from "motion/react";
+import { pageY } from "@/shared/hooks/useScrollProgress";
 import { useState } from "react";
 import { useActiveSection } from "@/shared/hooks/useActiveSection";
 import { cn } from "@/shared/lib/cn";
+import { Magnetic } from "@/shared/ui/fx";
 
 const LINKS = [
   { label: "about", id: "about" },
@@ -14,10 +16,9 @@ const LABEL: Record<string, string> = Object.fromEntries([...LINKS.map((l) => [l
 
 // Floating pill nav; appears after the hero. Underlines the section you're reading.
 export function TopNav() {
-  const { scrollY } = useScroll();
   const [show, setShow] = useState(false);
-  useMotionValueEvent(scrollY, "change", (v) => {
-    const next = v > window.innerHeight * 1.6;
+  useMotionValueEvent(pageY, "change", (v) => {
+    const next = v > window.innerHeight * 0.75;
     setShow((s) => (s === next ? s : next));
   });
   const active = useActiveSection(IDS);
@@ -35,7 +36,7 @@ export function TopNav() {
           className="fixed left-1/2 top-4 z-40 flex -translate-x-1/2 items-center gap-4 rounded-full border border-line bg-panel/90 py-2 pl-4 pr-2 font-mono text-xs shadow-[0_10px_40px_-10px_rgb(0_0_0/0.8)] md:gap-6"
         >
           {/* path-style logo: ~/abin/projects */}
-          <a href="#top" className="whitespace-nowrap font-bold text-orange">
+          <a href="#top" className="whitespace-nowrap font-bold text-primary">
             ~/abin
             <AnimatePresence mode="wait">
               {here && (
@@ -58,7 +59,7 @@ export function TopNav() {
                 {label}
                 <span
                   className={cn(
-                    "absolute -bottom-0.5 left-0 h-[2px] w-full origin-left rounded-full bg-orange transition-transform duration-300",
+                    "absolute -bottom-0.5 left-0 h-[2px] w-full origin-left rounded-full bg-primary transition-transform duration-300",
                     on ? "scale-x-100" : "scale-x-0",
                   )}
                 />
@@ -66,16 +67,18 @@ export function TopNav() {
             );
           })}
 
+          <Magnetic strength={0.4}>
           <a
             href="#contact"
             aria-current={active === "contact" ? "location" : undefined}
             className={cn(
-              "whitespace-nowrap rounded-full bg-orange px-4 py-1.5 font-semibold text-void transition",
-              active === "contact" && "ring-2 ring-orange/40 ring-offset-2 ring-offset-panel",
+              "whitespace-nowrap rounded-full bg-primary px-4 py-1.5 font-semibold text-void transition",
+              active === "contact" && "ring-2 ring-primary/40 ring-offset-2 ring-offset-panel",
             )}
           >
             let's talk
           </a>
+          </Magnetic>
         </m.nav>
       )}
     </AnimatePresence>

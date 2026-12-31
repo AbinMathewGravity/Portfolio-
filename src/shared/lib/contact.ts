@@ -35,44 +35,58 @@ export function composeMail(m: Message) {
   return links.mail(subject, body);
 }
 
-/* ---------- real sending (optional backend) ----------
-   Set VITE_CONTACT_ENDPOINT in .env to any endpoint that accepts a JSON POST
-   (e.g. a Formspree form URL: https://formspree.io/f/<id>). Without it, the
-   form falls back to the visitor's mail app — and the UI says so honestly. */
-const ENDPOINT = (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() || "";
-export const canSendDirect = ENDPOINT.length > 0;
+/* ---------- real sending ----------
+   Default: FormSubmit (free, no account, no backend) — messages land in profile.email.
+   • First message ever sends YOU an "Activate form" email. Click it once; from then on
+     every message goes straight to your inbox. That email also gives you a random
+     alias — put it in VITE_CONTACT_ENDPOINT=https://formsubmit.co/ajax/<alias>
+     so your address isn't visible in the site's code.
+   • Any other JSON endpoint works too (e.g. Formspree: https://formspree.io/f/<id>). */
+const ENDPOINT =
+  (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() ||
+  `https://formsubmit.co/ajax/${encodeURIComponent(profile.email)}`;
+const IS_FORMSUBMIT = ENDPOINT.includes("formsubmit.co");
+export const canSendDirect = true;
 
-export type SendResult =
-  | { ok: true; via: "api" | "choose"; requestId: string }
-  | { ok: false; reason: "rate_limited" | "network" | "server"; requestId: string };
+export type SendFail = "rate_limited" | "network" | "server" | "needs_activation";
+export type SendResult = { ok: true; requestId: string } | { ok: false; reason: SendFail; requestId: string };
 
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
-/**
- * Sends via API if configured. Without an API, returns `choose` so the UI lets the
- * visitor pick Gmail / Outlook / mail app / WhatsApp (mailto alone often does nothing on desktop).
- * One idempotency key per submission.
- */
+/** POST the message. One idempotency key per message (reused on retry). 10s timeout. */
 export async function sendMessage(m: Message, idempotencyKey: string): Promise<SendResult> {
   const requestId = uid();
-  if (!canSendDirect) return { ok: true, via: "choose", requestId };
+  const { subject } = mailParts(m);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 10_000);
   try {
     const res = await fetch(ENDPOINT, {
       method: "POST",
       signal: ctrl.signal,
+      // FormSubmit only allows simple headers; other endpoints get the trace headers too.
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        "Idempotency-Key": idempotencyKey,
-        "X-Request-Id": requestId,
+        ...(IS_FORMSUBMIT ? {} : { "Idempotency-Key": idempotencyKey, "X-Request-Id": requestId }),
       },
-      body: JSON.stringify({ name: m.name, email: m.email, topic: m.topic, message: m.body, _subject: `[Portfolio] ${m.topic} — ${m.name}` }),
+      body: JSON.stringify({
+        name: m.name,
+        email: m.email, // FormSubmit uses this as Reply-To
+        topic: m.topic,
+        message: m.body,
+        _subject: subject,
+        _replyto: m.email,
+        _template: "table",
+        _captcha: "false",
+        _requestId: requestId,
+        _idempotencyKey: idempotencyKey,
+      }),
     });
     if (res.status === 429) return { ok: false, reason: "rate_limited", requestId };
-    if (!res.ok) return { ok: false, reason: "server", requestId };
-    return { ok: true, via: "api", requestId };
+    const data = (await res.json().catch(() => ({}))) as { success?: boolean | string; ok?: boolean; message?: string };
+    if (/activat/i.test(data.message ?? "")) return { ok: false, reason: "needs_activation", requestId };
+    const good = res.ok && (data.success === undefined ? data.ok !== false : String(data.success) === "true");
+    return good ? { ok: true, requestId } : { ok: false, reason: "server", requestId };
   } catch {
     return { ok: false, reason: "network", requestId };
   } finally {

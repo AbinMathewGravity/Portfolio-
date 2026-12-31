@@ -1,0 +1,74 @@
+/* =====================================================================
+   THEME VALUES — the ONE place for colors and fonts.
+   Change a value here and the whole site follows.
+
+   • Tailwind classes come from these names:  bg-primary, text-accent-text, border-line …
+   • TypeScript/inline styles import from "@/shared/theme":  color.primary, tone("accent", 20), font.mono
+   • Names are ROLES, not hues — swap lime for red and `primary` is still right.
+   • Adding a token? Also add its camelCase name to TOKENS in ./index.ts
+     (in dev, the console warns if the two lists drift apart).
+   ===================================================================== */
+
+/* ---- FONTS — pairing rules (NN/g, "Pairing Typefaces") ----
+   Each face has ONE job; hierarchy comes from weight, not from more faces.
+   • display  Space Grotesk  — headings + big numbers only. Never body copy.
+   • sans     Inter          — ALL body text. Neutral, big x-height, easy to scan.
+                               cv05 + cv08 turn on a tailed "l" and serifed "I",
+                               so 1 / I / l never look alike (emails, phone no.).
+   • mono     JetBrains Mono — code, terminal, labels, versions (1Il 0O distinct).
+   All three come in several weights, so we never fake bold.
+   To swap a font: change the URL + its family name below. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap");
+
+@theme {
+  /* ---- type ---- */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* ---- COLOR SCHEME — built the Paletton way ----
+     Base hue: Electric Cobalt. Scheme: TRIAD on the artist (RYB) wheel —
+     cobalt + the two hues 90° either side of its complement:
+     acid lime and electric violet. Every hue gets the same shade ramp
+     (dim · BASE · soft), made in OKLCH so shades stay the same hue.
+     Mix: 60% midnight surfaces · 30% cobalt · 10% lime · violet as a rare spark.
+     Contrast on --color-void (WCAG): text tokens are all ≥ 4.5:1.
+
+     hue        dim       BASE      soft      contrast(base / soft)            */
+  --color-primary: #b6ff00; /* Acid Lime — CTAs, active, "look here"   16.5 */
+  --color-primary-soft: #d6ffa1; /* light lime — cursor, focus            17.8 */
+  --color-primary-dim: #6a9700; /* pressed / dark lime fills              5.7 */
+  --color-accent: #1f4fff; /* Electric Cobalt — glow, structure, fills   3.4 (not for text) */
+  --color-accent-soft: #5c8bff; /* light cobalt — borders, chips          6.3 */
+  --color-accent-text: #8bafff; /* cobalt text on black                    9.2 */
+  --color-accent-dim: #0b12d2; /* deep cobalt — gradients, shadows */
+  --color-tertiary: #b44dff; /* Electric Violet — rare spark             5.2 */
+  --color-tertiary-soft: #c88aff; /* violet text / borders                8.1 */
+
+  /* ---- text ---- */
+  --color-text: #f2f4ff;
+  --color-mute: #8a90ad;
+  --color-doc: #b9c3e8; /* code comments that carry content */
+
+  /* ---- surfaces, darkest → lightest (midnight black, faint blue) ---- */
+  --color-void: #07080f; /* page background — Midnight Black */
+  --color-code: #05060c; /* editor + terminal */
+  --color-deep: #0a0b14; /* sidebars, card shadows */
+  --color-card: #0d0f1a; /* feature cards */
+  --color-void-2: #10121e; /* bars, inputs */
+  --color-panel: #141726; /* panels, chips */
+  --color-card-hi: #161c38; /* card highlight (cobalt-tinted) */
+  --color-hero-top: #0b1640; /* hero glow center (cobalt) */
+  --color-line: #20243a; /* borders, dividers */
+
+  /* ---- motion: one entrance for the whole site (TS mirror: shared/lib/motion.ts) ---- */
+  --ease-rise: cubic-bezier(0.22, 1, 0.36, 1);
+  --rise-y: 16px;
+  --rise-duration: 0.7s;
+  --rise-stagger: 120ms;
+
+  /* ---- laptop metal ---- */
+  --color-metal-lo: #0b0c14;
+  --color-metal: #1a1d2b;
+  --color-metal-hi: #2b2f42;
+}

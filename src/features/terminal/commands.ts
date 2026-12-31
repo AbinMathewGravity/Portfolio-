@@ -1,10 +1,13 @@
+import { SHOW_ALL_PROJECTS } from "@/shared/lib/events";
 import { experience, profile, skills } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { journey } from "@/content/journey";
+import { scrollToId } from "@/shared/lib/smoothScroll";
 import { yearsSince } from "@/shared/lib/time";
 import { EMAIL_RE, copyText, downloadVCard, links, localTime, mailParts, prettyPhone } from "@/shared/lib/contact";
 
-export type Line = { kind: "in" | "out" | "err" | "accent" | "dim"; text: string; href?: string };
+/** run: clicking the line runs that command. fill: clicking puts it in the input (needs an argument). */
+export type Line = { kind: "in" | "out" | "err" | "accent" | "dim"; text: string; href?: string; run?: string; fill?: string };
 /** A question the terminal asks; the next input goes to `next`. */
 export type Ask = { prompt: string; next: (answer: string) => CommandResult };
 export type CommandResult = Line[] | "clear" | { lines: Line[]; ask: Ask };
@@ -17,9 +20,10 @@ const accent = (text: string): Line => ({ kind: "accent", text });
 const dim = (text: string): Line => ({ kind: "dim", text });
 const err = (text: string): Line => ({ kind: "err", text });
 const link = (text: string, href: string): Line => ({ kind: "out", text, href });
+const cmdLine = (text: string, command: string): Line => ({ kind: "out", text, run: command });
 
 const DIRS: Record<string, string> = { about: "about", projects: "projects", journey: "timeline", terminal: "terminal", contact: "contact" };
-const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+const go = (id: string) => scrollToId(id);
 const openUrl = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 
 /* ---------- guided message: send ---------- */
@@ -69,8 +73,13 @@ export const COMMANDS: Record<string, Command> = {
       const groups: Group[] = ["info", "work", "contact", "nav", "system"];
       return groups.flatMap((g) => [
         accent(`# ${g}`),
-        ...out(...Object.entries(COMMANDS).filter(([, c]) => c.group === g).map(([k, c]) => `  ${k.padEnd(12)} ${c.help}`)),
-      ]).concat(dim("Tab completes · ↑/↓ history · Ctrl+C cancels · Ctrl+L clears"));
+        ...Object.entries(COMMANDS)
+          .filter(([, c]) => c.group === g)
+          .map(([k, c]): Line => {
+            const needsArg = /<[^>]+>/.test(c.help) && !c.help.startsWith("tech");
+            return { kind: "out", text: `  ${k.padEnd(12)} ${c.help}`, ...(needsArg ? { fill: `${k} ` } : { run: k }) };
+          }),
+      ]).concat(dim("click any line to run it · Tab completes · ↑/↓ history · Esc cancels · Ctrl+L clears"));
     },
   },
 
@@ -120,14 +129,14 @@ export const COMMANDS: Record<string, Command> = {
       return [accent(".NET · C# · ASP.NET Core"), ...out(b.summary, ...b.points.map((p) => `  › ${p}`)), dim(b.tags.join(" · "))];
     },
   },
-  projects: { help: "list projects", group: "work", run: () => [...out(...projects.map((p) => `• ${p.id.padEnd(18)} ${p.name} — ${p.tagline}`)), dim("details: project <id> · jump: open <id>")] },
+  projects: { help: "list projects", group: "work", run: () => [...projects.map((p) => cmdLine(`• ${p.id.padEnd(18)} ${p.name} — ${p.tagline}`, `project ${p.id}`)), dim("click one for details · or: project <id> · open <id> to jump")] },
   project: {
     help: "project <id> — full details",
     group: "work",
     run: ([id]) => {
       const p = projects.find((x) => x.id === id);
-      if (!p) return [err(`usage: project <id>. ids: ${projects.map((x) => x.id).join(", ")}`)];
-      return [accent(`${p.name} — ${p.tagline}`), ...out(`role   ${p.role}`, `stack  ${p.stack.join(", ")}`, ...p.highlights.map((h) => `  ▸ ${h}`))];
+      if (!p) return [err("usage: project <id> — pick one:"), ...projects.map((x) => cmdLine(`  ${x.id}`, `project ${x.id}`))];
+      return [accent(`${p.name} — ${p.tagline}`), ...out(`role   ${p.role}`, `stack  ${p.stack.join(", ")}`, ...p.highlights.map((h) => `  ▸ ${h}`)), cmdLine(`→ open ${p.id}  (scroll to it on the page)`, `open ${p.id}`)];
     },
   },
   open: {
@@ -136,7 +145,9 @@ export const COMMANDS: Record<string, Command> = {
     run: ([id]) => {
       const p = projects.find((x) => x.id === id);
       if (!p) return [err(`not found: ${id ?? ""}. try 'projects'`)];
-      go(`project-${p.id}`);
+      // the project list may be filtered — show everything, then scroll once it has rendered
+      window.dispatchEvent(new Event(SHOW_ALL_PROJECTS));
+      setTimeout(() => go(`project-${p.id}`), 60);
       return out(`opening ${p.name}...`);
     },
   },
@@ -150,7 +161,7 @@ export const COMMANDS: Record<string, Command> = {
       const hitS = skills.flatMap((g) => g.items.filter((i) => i.toLowerCase().includes(q)));
       if (!hitP.length && !hitS.length) return [err(`nothing found for '${q}'`)];
       return [
-        ...(hitP.length ? [accent(`projects (${hitP.length})`), ...out(...hitP.map((p) => `  ${p.id.padEnd(18)} ${p.name}`))] : []),
+        ...(hitP.length ? [accent(`projects (${hitP.length})`), ...hitP.map((p) => cmdLine(`  ${p.id.padEnd(18)} ${p.name}`, `project ${p.id}`))] : []),
         ...(hitS.length ? [accent(`skills (${hitS.length})`), ...out(`  ${hitS.join(", ")}`)] : []),
       ];
     },
@@ -167,10 +178,10 @@ export const COMMANDS: Record<string, Command> = {
       link(`whatsapp  chat now`, links.whatsapp()),
       link(`linkedin  ${links.linkedin().replace("https://", "")}`, links.linkedin()),
       dim(`local time ${localTime()} IST · ${profile.availability}`),
-      dim("or type 'send' to write a message right here"),
+      cmdLine("→ send   write me a message right here", "send"),
     ],
   },
-  send: { help: "write me a message (guided)", group: "contact", run: () => ({ lines: [accent("new message — Ctrl+C to cancel")], ask: askName().ask }) },
+  send: { help: "write me a message (guided)", group: "contact", run: () => ({ lines: [accent("new message — 4 quick questions · Esc or Ctrl+C to cancel")], ask: askName().ask }) },
   mail: {
     help: "mail [subject] — email me",
     group: "contact",
@@ -204,7 +215,7 @@ export const COMMANDS: Record<string, Command> = {
   },
 
   /* nav */
-  ls: { help: "list sections", group: "nav", run: () => out(Object.keys(DIRS).map((d) => `${d}/`).join("   ")) },
+  ls: { help: "list sections", group: "nav", run: () => [...Object.keys(DIRS).map((d) => cmdLine(`  ${d}/`, `cd ${d}`)), dim("click one to jump there")] },
   cd: {
     help: "cd <section> — jump there",
     group: "nav",
@@ -241,11 +252,69 @@ function suggest(input: string) {
   return best;
 }
 
+/** First thing a visitor sees: what this is + a few things to click. */
+export function welcome(): Line[] {
+  return [
+    accent(`Hi! You're inside ${profile.name.split(" ")[0]}'s machine.`),
+    dim("Click a line below, type a command, or just ask in plain English (\"do you know react?\")."),
+    cmdLine("  ▸ whoami       who is Abin, in one line", "whoami"),
+    cmdLine("  ▸ projects     what I've built", "projects"),
+    cmdLine("  ▸ skills       my tech stack", "skills"),
+    cmdLine("  ▸ send         message me from here", "send"),
+    cmdLine("  ▸ help         every command", "help"),
+  ];
+}
+
+/* ---------- plain English: map a question to the right answer ---------- */
+const TOPICS: { test: RegExp; reply: (q: string) => Line[] }[] = [
+  {
+    test: /\b(hire|hiring|job|role|available|availability|open to|notice|join|vacanc)/i,
+    reply: () => [accent(`Yes — ${profile.availability}.`), ...(COMMANDS.contact.run([]) as Line[])],
+  },
+  { test: /\b(contact|email|mail|phone|call|reach|whatsapp|linkedin|number)\b/i, reply: () => COMMANDS.contact.run([]) as Line[] },
+  { test: /\b(\.?net|dotnet|c#|csharp|asp|backend|api)\b/i, reply: () => COMMANDS.dotnet.run([]) as Line[] },
+  { test: /\b(experience|years|work(ed)?|company|nira|job history)\b/i, reply: () => COMMANDS.experience.run([]) as Line[] },
+  { test: /\b(project|built|build|portfolio|app)s?\b/i, reply: () => COMMANDS.projects.run([]) as Line[] },
+  { test: /\b(study|studied|degree|college|education|b\.?tech)\b/i, reply: () => COMMANDS.education.run([]) as Line[] },
+  { test: /\b(who|about|yourself|intro|introduce)\b/i, reply: () => [...(COMMANDS.whoami.run([]) as Line[]), ...(COMMANDS.about.run([]) as Line[])] },
+];
+
+/** "is you fit for react" → find a known skill in the question and answer with real data. */
+function answer(q: string): Line[] | null {
+  const lower = q.toLowerCase();
+  const allSkills = skills.flatMap((g) => g.items);
+  const words = lower.split(/[^a-z0-9.#+]+/).filter((w) => w.length > 1);
+  const hit = allSkills.filter((sk) => {
+    const k = sk.toLowerCase();
+    return lower.includes(k) || words.some((w) => w.length > 2 && k.split(/[\s./-]+/).includes(w));
+  });
+  if (hit.length) {
+    const used = projects.filter((p) => p.stack.some((s) => hit.some((h) => s.toLowerCase().includes(h.toLowerCase()) || h.toLowerCase().includes(s.toLowerCase()))));
+    return [
+      accent(`Yes — ${hit.slice(0, 4).join(", ")} ${hit.length > 1 ? "are" : "is"} in my stack.`),
+      ...(used.length ? [dim(`used in ${used.length} project${used.length > 1 ? "s" : ""}:`), ...used.map((p) => cmdLine(`  ${p.id.padEnd(18)} ${p.name}`, `project ${p.id}`))] : []),
+      dim(`${yearsSince()}+ years shipping React / React Native at work.`),
+    ];
+  }
+  const t = TOPICS.find((x) => x.test.test(q));
+  return t ? t.reply(q) : null;
+}
+
 export function runCommand(input: string): CommandResult {
   const [cmd, ...args] = input.trim().split(/\s+/);
   if (!cmd) return [];
   const c = COMMANDS[cmd.toLowerCase()];
   if (c) return c.run(args);
   const s = suggest(cmd.toLowerCase());
-  return [err(`command not found: ${cmd}${s ? ` — did you mean '${s}'?` : ". type 'help'"}`)];
+  // A typo of one word → suggest the command. Anything longer → treat it as a question.
+  if (s && !args.length) return [err(`command not found: ${cmd}`), cmdLine(`→ did you mean '${s}'? (click to run)`, s)];
+  const a = answer(input);
+  if (a) return [dim("(you asked a question — here's what I've got)"), ...a];
+  return [
+    err(`I don't know '${input.trim()}' yet.`),
+    dim("try one of these:"),
+    cmdLine("  ▸ projects", "projects"),
+    cmdLine("  ▸ skills", "skills"),
+    cmdLine("  ▸ help", "help"),
+  ];
 }
